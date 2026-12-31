@@ -33,6 +33,16 @@ class SplitTest(unittest.TestCase):
             {"Ana": 2000, "Luis": 2000, "Marta": 2000},
         )
 
+    def test_uneven_split_gives_extra_cent_to_first_on_tie(self):
+        self.assertEqual(
+            split(1000, ["Ana", "Luis", "Marta"]),
+            {"Ana": 334, "Luis": 333, "Marta": 333},
+        )
+
+    def test_shares_add_up_to_total_when_not_divisible(self):
+        shares = split(1000, ["Ana", "Luis", "Marta"])
+        self.assertEqual(sum(shares.values()), 1000)
+
     def test_no_people(self):
         with self.assertRaises(ValueError):
             split(1000, [])
