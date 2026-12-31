@@ -1,10 +1,10 @@
-"""Command-line interface: python -m split_bill 60 Ana Luis Marta"""
+"""Command-line interface: python -m split_bill 60 Ana Luis:2 Marta (weight after ":" is optional)"""
 
 import sys
 
-from split_bill.core import format_euros, parse_amount, split
+from split_bill.core import format_euros, parse_amount, parse_person, split
 
-USAGE = "Uso: python -m split_bill IMPORTE PERSONA [PERSONA ...]"
+USAGE = "Uso: python -m split_bill IMPORTE PERSONA[:PESO] [PERSONA[:PESO] ...]"
 
 
 def main(argv=None):
@@ -19,7 +19,8 @@ def main(argv=None):
         print(f"Error: {error}", file=sys.stderr)
         return 2
     try:
-        shares = split(total, argv[1:])
+        parsed = [parse_person(arg) for arg in argv[1:]]
+        shares = split(total, [name for name, _ in parsed], [weight for _, weight in parsed])
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
