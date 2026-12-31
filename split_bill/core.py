@@ -3,15 +3,26 @@
 from decimal import Decimal, InvalidOperation
 
 
+MAX_AMOUNT_INTEGER_DIGITS = 15
+
+
 def parse_amount(text):
-    """Convert "12,50" or "12.5" into cents (int). Raises ValueError if invalid."""
+    """Convert "12,50" or "12.5" into cents (int).
+
+    Raises ValueError (Spanish message) if the text is not a number, is 0 or
+    negative, has more than two decimals or is absurdly large.
+    """
     normalized = text.strip().replace(",", ".")
     try:
         value = Decimal(normalized)
     except InvalidOperation:
-        raise ValueError(f"Importe no válido: {text!r}") from None
-    if not value.is_finite() or value < 0:
-        raise ValueError(f"Importe no válido: {text!r}")
+        raise ValueError(f"El importe no es un número: {text!r}") from None
+    if not value.is_finite():
+        raise ValueError(f"El importe no es un número: {text!r}")
+    if value <= 0:
+        raise ValueError(f"El importe debe ser mayor que 0: {text!r}")
+    if value.adjusted() >= MAX_AMOUNT_INTEGER_DIGITS:
+        raise ValueError(f"El importe es demasiado grande: {text!r}")
     cents = value * 100
     if cents != cents.to_integral_value():
         raise ValueError(f"Importe con más de dos decimales: {text!r}")

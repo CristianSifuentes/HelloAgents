@@ -25,6 +25,37 @@ class ParseAmountTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_amount("1,234")
 
+    def test_smallest_positive_amount(self):
+        self.assertEqual(parse_amount("0,01"), 1)
+
+    def _assert_rejected(self, text, expected):
+        with self.assertRaises(ValueError) as context:
+            parse_amount(text)
+        self.assertEqual(str(context.exception), expected)
+
+    def test_rejects_zero_in_spanish(self):
+        for text in ["0", "0,00", "0.0", "-0"]:
+            with self.subTest(text=text):
+                self._assert_rejected(text, f"El importe debe ser mayor que 0: {text!r}")
+
+    def test_rejects_negative_in_spanish(self):
+        for text in ["-5", "-0,01"]:
+            with self.subTest(text=text):
+                self._assert_rejected(text, f"El importe debe ser mayor que 0: {text!r}")
+
+    def test_rejects_non_numbers_in_spanish(self):
+        for text in ["abc", "", "   ", "12€", "nan", "inf", "-inf", "1,2,3"]:
+            with self.subTest(text=text):
+                self._assert_rejected(text, f"El importe no es un número: {text!r}")
+
+    def test_rejects_huge_amounts_in_spanish(self):
+        for text in ["1e15", "1e5000", "1e999999"]:
+            with self.subTest(text=text):
+                self._assert_rejected(text, f"El importe es demasiado grande: {text!r}")
+
+    def test_largest_accepted_amount(self):
+        self.assertEqual(parse_amount("999999999999999,99"), 99999999999999999)
+
 
 class ParsePersonTest(unittest.TestCase):
     def test_name_without_weight_counts_as_one(self):

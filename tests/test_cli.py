@@ -47,6 +47,23 @@ class CliTest(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("Error:", err)
 
+    def test_invalid_totals_exit_2_with_spanish_message(self):
+        cases = [
+            ("0", "El importe debe ser mayor que 0"),
+            ("0,00", "El importe debe ser mayor que 0"),
+            ("-5", "El importe debe ser mayor que 0"),
+            ("abc", "El importe no es un número"),
+            ("nan", "El importe no es un número"),
+            ("", "El importe no es un número"),
+            ("1e5000", "El importe es demasiado grande"),
+        ]
+        for total, expected in cases:
+            with self.subTest(total=total):
+                code, out, err = run([total, "Ana", "Luis"])
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertEqual(err, f"Error: {expected}: {total!r}\n")
+
     def test_weighted_person_pays_double(self):
         code, out, err = run(["60", "Ana", "Luis:2", "Marta"])
         self.assertEqual(code, 0)
