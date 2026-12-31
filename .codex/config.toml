@@ -1,7 +1,0 @@
-# Configuración de Codex para este proyecto (TOML).
-# Codex solo aplica la configuración de un proyecto en el que confías.
-
-[agents]
-# Cuántos subagentes puede tener abiertos a la vez una sesión (sin contar la
-# principal). En vídeos antiguos verás "max_threads": es el nombre viejo.
-max_concurrent_threads_per_session = 4
